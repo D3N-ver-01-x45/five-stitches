@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class Order extends Model
 {
@@ -39,13 +40,21 @@ class Order extends Model
             'payment_method' => PaymentMethod::class,
             'release_method' => ReleaseMethod::class,
             'down_payment_paid' => 'boolean',
+            'payment_reference_at' => 'datetime',
             'date_needed' => 'date',
             'total' => 'decimal:2',
         ];
     }
 
+    /** Never sent to the browser in JSON (it unlocks the buyer's order page). */
+    protected $hidden = ['access_token'];
+
     protected static function booted(): void
     {
+        static::creating(function (Order $order) {
+            $order->access_token ??= Str::random(32);
+        });
+
         // Order numbers look like FS-001 (from the business plan).
         static::created(function (Order $order) {
             $order->order_number = 'FS-'.str_pad((string) $order->id, 3, '0', STR_PAD_LEFT);
@@ -78,6 +87,20 @@ class Order extends Model
     public function downPayment(): string
     {
         return number_format((float) $this->total / 2, 2, '.', '');
+    }
+
+    public function balance(): string
+    {
+        return number_format((float) $this->total - (float) $this->downPayment(), 2, '.', '');
+    }
+
+    public function paymentState(): string
+    {
+        return match (true) {
+            $this->down_payment_paid => 'Down payment received',
+            $this->payment_reference !== null => 'GCash payment sent — being checked',
+            default => 'Not paid yet',
+        };
     }
 
     /** Colors of all items, e.g. "Sage, Coral". */

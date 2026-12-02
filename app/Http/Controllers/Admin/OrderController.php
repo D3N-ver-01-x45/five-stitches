@@ -53,6 +53,14 @@ class OrderController extends Controller
         ]);
     }
 
+    /** Same POS-style receipt the buyer sees, for printing at the counter. */
+    public function receipt(Order $order): View
+    {
+        Gate::authorize('view', $order);
+
+        return view('shop.receipt', ['order' => $order->load('items')]);
+    }
+
     public function updateStatus(UpdateOrderStatusRequest $request, Order $order): RedirectResponse
     {
         $old = $order->status;

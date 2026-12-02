@@ -8,7 +8,14 @@
         <h1 class="font-heading text-[40px] font-bold leading-none text-ink">{{ $order->order_number }}</h1>
         <x-status-pill :status="$order->status" />
     </div>
-    <p class="mt-2 text-sm text-muted">Placed {{ $order->created_at->format('M j, Y · g:i A') }}</p>
+    <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-muted">Placed {{ $order->created_at->format('M j, Y · g:i A') }}</p>
+        <a href="{{ route('admin.orders.receipt', $order) }}?print=1" target="_blank"
+           class="inline-flex items-center gap-2 rounded-full border-[1.5px] border-forest px-4 py-2 text-sm font-semibold text-forest hover:bg-forest hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-forest">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M6 14h12v7H6z" /></svg>
+            Print receipt
+        </a>
+    </div>
 
     <x-auth-session-status class="mt-6" :status="session('status')" />
 
@@ -45,7 +52,14 @@
                     <div><dt class="text-muted">Facebook or mobile</dt><dd class="mt-0.5 font-medium text-ink">{{ $order->customer_contact }}</dd></div>
                     <div><dt class="text-muted">Release</dt><dd class="mt-0.5 font-medium text-ink">{{ $order->release_method->label() }}</dd></div>
                     <div><dt class="text-muted">Date needed</dt><dd class="mt-0.5 font-medium text-ink">{{ $order->date_needed?->format('M j, Y') ?? 'Not set' }}</dd></div>
-                    <div><dt class="text-muted">Payment</dt><dd class="mt-0.5 font-medium text-ink">{{ $order->payment_method->label() }}</dd></div>
+                    <div><dt class="text-muted">Payment</dt><dd class="mt-0.5 font-medium text-ink">{{ $order->payment_method->label() }} · {{ $order->paymentState() }}</dd></div>
+                    @if ($order->payment_reference)
+                        <div>
+                            <dt class="text-muted">GCash reference no.</dt>
+                            <dd class="mt-0.5 font-mono font-medium text-ink">{{ $order->payment_reference }}</dd>
+                            <dd class="text-xs text-muted">Sent {{ $order->payment_reference_at?->format('M j, g:i A') }} — check it in your GCash app, then tick “down payment received”.</dd>
+                        </div>
+                    @endif
                     @if ($order->delivery_address)
                         <div><dt class="text-muted">Delivery address</dt><dd class="mt-0.5 font-medium text-ink">{{ $order->delivery_address }}</dd></div>
                     @endif

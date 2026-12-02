@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Shop\CartController;
+use App\Http\Controllers\Shop\CheckoutController;
+use App\Http\Controllers\Shop\OrderController as ShopOrderController;
 use App\Http\Controllers\Shop\ShopController;
 use Illuminate\Support\Facades\Route;
 
@@ -13,6 +15,14 @@ Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 Route::post('/cart', [CartController::class, 'store'])->middleware('throttle:60,1')->name('cart.store');
 Route::patch('/cart/{product}', [CartController::class, 'update'])->middleware('throttle:60,1')->name('cart.update');
 Route::delete('/cart/{product}', [CartController::class, 'destroy'])->name('cart.destroy');
+
+// Checkout (Figma B4) and the buyer's own order (B5 + receipt). Order pages use the
+// secret token in the link, not the guessable FS-001 number.
+Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
+Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
+Route::get('/order/{order:access_token}', [ShopOrderController::class, 'thanks'])->name('orders.thanks');
+Route::post('/order/{order:access_token}/payment', [ShopOrderController::class, 'submitPayment'])->middleware('throttle:10,1')->name('orders.payment');
+Route::get('/order/{order:access_token}/receipt', [ShopOrderController::class, 'receipt'])->name('orders.receipt');
 
 // After login everyone lands here: the team goes to the orders dashboard,
 // buyers go to the shop.
@@ -29,6 +39,7 @@ Route::middleware(['auth', 'verified'])
     ->group(function () {
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+        Route::get('/orders/{order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
         Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
     });
 

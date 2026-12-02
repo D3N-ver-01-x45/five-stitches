@@ -63,12 +63,10 @@
                     <p class="text-[13px] leading-normal text-muted">
                         Base prices. Final price, release date and any delivery fee are confirmed by message. Made-to-order items need a 50% down payment.
                     </p>
-                    {{-- Order form (Figma B4) is the next step; until then the button explains how to order. --}}
-                    <button type="button" disabled
-                            class="w-full cursor-not-allowed rounded-full bg-forest px-7 py-4 text-[17px] font-semibold leading-none text-white opacity-60">
+                    <a href="{{ route('checkout.create') }}"
+                       class="w-full rounded-full bg-forest px-7 py-4 text-center text-[17px] font-semibold leading-none text-white transition hover:bg-forest-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2">
                         Check out
-                    </button>
-                    <p class="text-center text-[13px] text-muted">Online checkout opens soon. For now, message us on Facebook with your cart.</p>
+                    </a>
                 </aside>
             </div>
         @endif

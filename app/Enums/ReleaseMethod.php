@@ -16,4 +16,14 @@ enum ReleaseMethod: string
             self::Delivery => 'Delivery',
         };
     }
+
+    /** Option text from Figma B4. */
+    public function description(): string
+    {
+        return match ($this) {
+            self::Pickup => config('shop.address'),
+            self::Meetup => 'UST-Legazpi or nearby schools',
+            self::Delivery => 'Within Legazpi City; fee confirmed by message',
+        };
+    }
 }

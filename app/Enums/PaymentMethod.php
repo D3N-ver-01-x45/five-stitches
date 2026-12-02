@@ -14,4 +14,13 @@ enum PaymentMethod: string
             self::Cash => 'Cash',
         };
     }
+
+    /** Option text for the order form (Figma B4). */
+    public function description(): string
+    {
+        return match ($this) {
+            self::GCash => 'Send the 50% down payment by GCash right after you order',
+            self::Cash => 'Pay the down payment in person at pickup or meet-up',
+        };
+    }
 }
