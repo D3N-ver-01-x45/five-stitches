@@ -43,7 +43,7 @@
                     </a>
 
                     @auth
-                        <a href="{{ auth()->user()->isStaff() ? route('admin.orders.index') : route('profile.edit') }}"
+                        <a href="{{ auth()->user()->isStaff() ? route('admin.sales') : route('profile.edit') }}"
                            class="whitespace-nowrap rounded-full border-[1.5px] border-forest px-[18px] py-2.5 text-sm font-semibold leading-none text-forest transition hover:bg-forest hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2">
                             {{ auth()->user()->isStaff() ? 'Dashboard' : 'My account' }}
                         </a>

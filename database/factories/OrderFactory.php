@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\ProductCategory;
 use App\Enums\ReleaseMethod;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -58,6 +59,7 @@ class OrderFactory extends Factory
         return $this->state(fn () => [
             'status' => $status,
             'down_payment_paid' => $status !== OrderStatus::New,
+            'shipped_at' => $status === OrderStatus::Shipped ? now() : null,
         ]);
     }
 
@@ -72,6 +74,7 @@ class OrderFactory extends Factory
             foreach (fake()->randomElements(self::PRODUCTS, fake()->numberBetween(1, 3)) as [$name, $price]) {
                 $order->items()->create([
                     'product_name' => $name,
+                    'category' => ProductCategory::guessFromName($name),
                     'color' => fake()->randomElement(self::COLORS),
                     'quantity' => fake()->numberBetween(1, 3),
                     'unit_price' => $price,

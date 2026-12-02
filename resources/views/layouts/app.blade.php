@@ -40,6 +40,7 @@
 
                 <nav class="flex flex-col gap-1" aria-label="Main">
                     @can('viewAny', App\Models\Order::class)
+                        <x-sidebar-link :href="route('admin.sales')" :active="request()->routeIs('admin.sales*')">Sales</x-sidebar-link>
                         <x-sidebar-link :href="route('admin.orders.index')" :active="request()->routeIs('admin.orders.*')">Orders</x-sidebar-link>
                     @endcan
                     @can('viewAny', App\Models\Product::class)

@@ -64,6 +64,7 @@ class PlaceOrder
 
                 $order->items()->create([
                     'product_name' => $line->product->name,
+                    'category' => $line->product->category,
                     'quantity' => $line->quantity,
                     'unit_price' => $line->product->base_price,
                 ]);

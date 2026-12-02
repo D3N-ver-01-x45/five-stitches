@@ -45,7 +45,7 @@ class HomePageTest extends TestCase
         $this->actingAs(User::factory()->seller()->create())
             ->get('/')
             ->assertOk()
-            ->assertSee(route('admin.orders.index'), false)
+            ->assertSee(route('admin.sales'), false)
             ->assertSee('Dashboard');
     }
 

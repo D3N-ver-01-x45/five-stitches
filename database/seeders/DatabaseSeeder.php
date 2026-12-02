@@ -39,7 +39,21 @@ class DatabaseSeeder extends Seeder
         Product::where('slug', 'daisy-keychain')->where('track_stock', false)->update(['track_stock' => true, 'stock' => 8]);
 
         if (Order::count() === 0) {
-            Order::factory()->count(6)->status(OrderStatus::Shipped)->create(['created_at' => now()->subDays(12)]);
+            // A year of demo sales for the Sales page: a few shipped orders every month, growing.
+            foreach (range(12, 1) as $monthsAgo) {
+                $month = now()->subMonthsNoOverflow($monthsAgo);
+                $count = max(2, 9 - (int) ceil($monthsAgo / 2)) + fake()->numberBetween(0, 2);
+
+                for ($i = 0; $i < $count; $i++) {
+                    $shipped = $month->copy()->startOfMonth()->addDays(fake()->numberBetween(0, $month->daysInMonth - 1))->setTime(14, 0);
+                    Order::factory()->status(OrderStatus::Shipped)->create([
+                        'created_at' => $shipped->copy()->subDays(fake()->numberBetween(2, 7)),
+                        'shipped_at' => $shipped,
+                    ]);
+                }
+            }
+
+            Order::factory()->count(6)->status(OrderStatus::Shipped)->create(['created_at' => now()->subDays(12), 'shipped_at' => now()->subDays(fake()->numberBetween(0, min(10, now()->day - 1)))]);
             Order::factory()->count(5)->status(OrderStatus::BeingCrocheted)->create(['created_at' => now()->subDays(4)]);
             Order::factory()->count(4)->create(['created_at' => now()->subDay()]);
         }

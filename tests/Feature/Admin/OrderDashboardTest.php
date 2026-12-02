@@ -18,15 +18,15 @@ class OrderDashboardTest extends TestCase
         $this->get('/admin/orders')->assertRedirect('/login');
     }
 
-    public function test_staff_are_sent_from_dashboard_to_orders(): void
+    public function test_staff_are_sent_from_dashboard_to_sales(): void
     {
         $this->actingAs(User::factory()->admin()->create())
             ->get('/dashboard')
-            ->assertRedirect(route('admin.orders.index'));
+            ->assertRedirect(route('admin.sales'));
 
         $this->actingAs(User::factory()->seller()->create())
             ->get('/dashboard')
-            ->assertRedirect(route('admin.orders.index'));
+            ->assertRedirect(route('admin.sales'));
     }
 
     public function test_buyers_are_sent_back_to_the_shop_and_cannot_see_orders(): void
@@ -57,38 +57,56 @@ class OrderDashboardTest extends TestCase
         $this->assertSame(UserRole::Buyer, User::where('email', 'sneaky@example.com')->first()->role);
     }
 
-    public function test_orders_page_shows_counts_and_rows(): void
+    public function test_orders_page_shows_counts_and_only_active_orders(): void
     {
         Order::factory()->count(2)->create();
-        Order::factory()->count(3)->status(OrderStatus::BeingCrocheted)->create();
+        $working = Order::factory()->status(OrderStatus::BeingCrocheted)->create(['customer_name' => 'Paolo Reyes']);
+        Order::factory()->count(2)->status(OrderStatus::BeingCrocheted)->create();
         $shipped = Order::factory()->status(OrderStatus::Shipped)->create(['customer_name' => 'Maria Santos']);
 
         $this->actingAs(User::factory()->seller()->create())
             ->get('/admin/orders')
             ->assertOk()
             ->assertSee('Orders')
-            ->assertSeeInOrder(['New', '2', 'Being crocheted', '3', 'Shipped', '1'])
-            ->assertSee($shipped->order_number)
-            ->assertSee('Maria Santos')
+            ->assertSeeInOrder(['New', '2', 'Being crocheted', '3', 'Completed', '1'])
+            ->assertSee('Paolo Reyes')
+            ->assertDontSee('Maria Santos') // shipped orders move to "Completed"
+            ->assertDontSee($shipped->order_number)
             ->assertDontSee('3.00'); // counts are whole numbers, not money
     }
 
-    public function test_orders_can_be_filtered_by_status(): void
+    public function test_completed_tab_lists_shipped_orders_newest_first(): void
     {
-        $new = Order::factory()->create(['customer_name' => 'Nina New']);
-        $shipped = Order::factory()->status(OrderStatus::Shipped)->create(['customer_name' => 'Sam Shipped']);
+        Order::factory()->create(['customer_name' => 'Nina New']);
+        Order::factory()->status(OrderStatus::Shipped)->create(['customer_name' => 'Old Olive', 'shipped_at' => now()->subMonth()]);
+        Order::factory()->status(OrderStatus::Shipped)->create(['customer_name' => 'Sam Shipped', 'shipped_at' => now()]);
 
         $this->actingAs(User::factory()->admin()->create())
             ->get('/admin/orders?status=shipped')
             ->assertOk()
-            ->assertSee('Sam Shipped')
+            ->assertSee('Completed orders')
+            ->assertSee('Shipped on')
+            ->assertSeeInOrder(['Sam Shipped', 'Old Olive'])
             ->assertDontSee('Nina New');
 
-        // An unknown status shows everything instead of crashing.
+        // An unknown status shows the active orders instead of crashing.
         $this->get('/admin/orders?status=banana')
             ->assertOk()
-            ->assertSee('Sam Shipped')
-            ->assertSee('Nina New');
+            ->assertSee('Nina New')
+            ->assertDontSee('Sam Shipped');
+    }
+
+    public function test_marking_shipped_records_the_ship_date(): void
+    {
+        $order = Order::factory()->status(OrderStatus::BeingCrocheted)->create();
+        $this->actingAs(User::factory()->seller()->create());
+
+        $this->patch(route('admin.orders.status', $order), ['status' => 'shipped', 'down_payment_paid' => '1']);
+        $this->assertNotNull($order->fresh()->shipped_at);
+
+        // moved back by mistake: no longer counted as a sale
+        $this->patch(route('admin.orders.status', $order), ['status' => 'being_crocheted', 'down_payment_paid' => '1']);
+        $this->assertNull($order->fresh()->shipped_at);
     }
 
     public function test_order_numbers_look_like_fs_001(): void

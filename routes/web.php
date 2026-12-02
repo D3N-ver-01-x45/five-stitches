@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\SalesController;
 use App\Http\Controllers\Admin\ShopSettingsController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Shop\CartController;
@@ -30,7 +31,7 @@ Route::get('/order/{order:access_token}/receipt', [ShopOrderController::class, '
 // buyers go to the shop.
 Route::get('/dashboard', function () {
     return request()->user()->isStaff()
-        ? redirect()->route('admin.orders.index')
+        ? redirect()->route('admin.sales')
         : redirect('/');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -39,6 +40,10 @@ Route::middleware(['auth', 'verified'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
+        // Sales — the landing page for the team.
+        Route::get('/', [SalesController::class, 'index'])->name('sales');
+        Route::get('/sales/export', [SalesController::class, 'export'])->name('sales.export');
+
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
         Route::get('/orders/{order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');

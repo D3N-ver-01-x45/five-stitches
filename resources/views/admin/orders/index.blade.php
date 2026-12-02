@@ -2,18 +2,25 @@
 <x-app-layout>
     <x-slot:title>Orders</x-slot:title>
 
+    @php
+        $completed = $activeStatus === App\Enums\OrderStatus::Shipped;
+    @endphp
+
     <!-- Title row -->
     <div class="flex items-center justify-between gap-4">
-        <h1 class="font-heading text-[40px] font-bold leading-none text-ink">Orders</h1>
-        <span class="text-sm text-muted">{{ $orders->total() }} {{ Str::plural('order', $orders->total()) }}{{ $activeStatus ? ' · '.$activeStatus->label() : '' }}</span>
+        <h1 class="font-heading text-[40px] font-bold leading-none text-ink">{{ $completed ? 'Completed orders' : 'Orders' }}</h1>
+        <span class="text-sm text-muted">{{ $orders->total() }} {{ Str::plural('order', $orders->total()) }}{{ $activeStatus && ! $completed ? ' · '.$activeStatus->label() : '' }}</span>
     </div>
+    @if ($completed)
+        <p class="mt-2 text-sm text-muted">Shipped orders, newest first. These count as sales on the <a href="{{ route('admin.sales') }}" class="font-semibold text-forest underline-offset-4 hover:underline">Sales</a> page.</p>
+    @endif
 
     <!-- Stats -->
     <div class="mt-6 grid grid-cols-3 gap-2 sm:gap-4">
         @foreach (App\Enums\OrderStatus::cases() as $status)
             <a href="{{ route('admin.orders.index', ['status' => $status->value]) }}"
                class="flex flex-col gap-1 rounded-2xl border border-line bg-white px-3 py-3 sm:px-5 sm:py-[18px] transition hover:border-sage focus:outline-none focus-visible:ring-2 focus-visible:ring-forest">
-                <span class="text-xs leading-tight text-muted sm:text-sm">{{ $status->label() }}</span>
+                <span class="text-xs leading-tight text-muted sm:text-sm">{{ $status === App\Enums\OrderStatus::Shipped ? 'Completed' : $status->label() }}</span>
                 <span class="font-heading text-[28px] sm:text-[36px] font-bold leading-tight text-ink">{{ $counts[$status->value] ?? 0 }}</span>
             </a>
         @endforeach
@@ -21,7 +28,12 @@
 
     <!-- Filters -->
     @php
-        $filters = ['' => 'All'] + collect(App\Enums\OrderStatus::cases())->mapWithKeys(fn ($s) => [$s->value => $s->label()])->all();
+        $filters = [
+            '' => 'Active',
+            App\Enums\OrderStatus::New->value => 'New',
+            App\Enums\OrderStatus::BeingCrocheted->value => 'Being crocheted',
+            App\Enums\OrderStatus::Shipped->value => 'Completed',
+        ];
     @endphp
     <nav class="mt-6 flex flex-wrap gap-2" aria-label="Filter orders by status">
         @foreach ($filters as $value => $label)
@@ -41,7 +53,7 @@
             <div class="px-6 py-16 text-center">
                 <p class="font-heading text-2xl font-bold text-ink">No orders here yet</p>
                 <p class="mt-2 text-sm text-muted">
-                    {{ $activeStatus ? 'No orders are "'.$activeStatus->label().'" right now.' : 'New orders from the shop will show up here.' }}
+                    {{ $completed ? 'Shipped orders will show up here.' : ($activeStatus ? 'No orders are "'.$activeStatus->label().'" right now.' : 'All caught up — new orders from the shop will show up here.') }}
                 </p>
             </div>
         @else
@@ -56,7 +68,8 @@
                             </div>
                             <p class="mt-1 truncate text-[15px] text-ink">{{ $order->customer_name }}</p>
                             <p class="mt-1 text-sm text-muted">
-                                {{ $order->totalQuantity() }} {{ Str::plural('item', $order->totalQuantity()) }} · {{ $order->colorSummary() }} · {{ $order->payment_method->label() }} · {{ $order->release_method->label() }}
+                                {{ $order->totalQuantity() }} {{ Str::plural('item', $order->totalQuantity()) }} · {{ $order->colorSummary() }} · {{ $order->payment_method->label() }} ·
+                                {{ $completed ? 'shipped '.$order->shipped_at?->format('M j').' · '.App\Support\Money::peso($order->total) : $order->release_method->label() }}
                             </p>
                         </a>
                     </li>
@@ -73,7 +86,8 @@
                             <th scope="col" class="w-[120px] py-3 pl-4">Color</th>
                             <th scope="col" class="w-[70px] py-3 pl-4">Qty</th>
                             <th scope="col" class="w-[120px] py-3 pl-4">Payment</th>
-                            <th scope="col" class="w-[120px] py-3 pl-4">Delivery</th>
+                            <th scope="col" class="w-[120px] py-3 pl-4">{{ $completed ? 'Shipped on' : 'Delivery' }}</th>
+                            @if ($completed) <th scope="col" class="w-[110px] py-3 pl-4">Total</th> @endif
                             <th scope="col" class="py-3 pl-4">Status</th>
                             <th scope="col" class="w-[80px] py-3 pl-4"><span class="sr-only">Action</span></th>
                         </tr>
@@ -86,7 +100,8 @@
                                 <td class="max-w-[120px] truncate py-4 pl-4" title="{{ $order->colorSummary() }}">{{ $order->colorSummary() }}</td>
                                 <td class="py-4 pl-4">{{ $order->totalQuantity() }}</td>
                                 <td class="py-4 pl-4">{{ $order->payment_method->label() }}</td>
-                                <td class="py-4 pl-4">{{ $order->release_method->label() }}</td>
+                                <td class="py-4 pl-4">{{ $completed ? $order->shipped_at?->format('M j, Y') : $order->release_method->label() }}</td>
+                                @if ($completed) <td class="py-4 pl-4 font-semibold">{{ App\Support\Money::peso($order->total) }}</td> @endif
                                 <td class="py-4 pl-4"><x-status-pill :status="$order->status" /></td>
                                 <td class="py-4 pl-4 pr-4">
                                     <a href="{{ route('admin.orders.show', $order) }}"

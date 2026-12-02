@@ -41,6 +41,7 @@ class Order extends Model
             'release_method' => ReleaseMethod::class,
             'down_payment_paid' => 'boolean',
             'payment_reference_at' => 'datetime',
+            'shipped_at' => 'datetime',
             'date_needed' => 'date',
             'total' => 'decimal:2',
         ];
@@ -76,6 +77,30 @@ class Order extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** Still being worked on: New + Being crocheted. */
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('status', '!=', OrderStatus::Shipped);
+    }
+
+    /** Released to the customer — counted as a sale. */
+    public function scopeCompleted(Builder $query): Builder
+    {
+        return $query->where('status', OrderStatus::Shipped);
+    }
+
+    /** Keeps shipped_at in step with the status. */
+    public function setStatus(OrderStatus $status): void
+    {
+        if ($status === OrderStatus::Shipped && $this->status !== OrderStatus::Shipped) {
+            $this->shipped_at = now();
+        } elseif ($status !== OrderStatus::Shipped) {
+            $this->shipped_at = null;
+        }
+
+        $this->status = $status;
     }
 
     public function scopeStatus(Builder $query, ?OrderStatus $status): Builder

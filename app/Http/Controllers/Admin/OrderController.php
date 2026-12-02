@@ -18,7 +18,8 @@ class OrderController extends Controller
     {
         Gate::authorize('viewAny', Order::class);
 
-        // Unknown ?status= values are ignored and show all orders.
+        // No (or an unknown) ?status= shows the active orders: New + Being crocheted.
+        // Shipped orders live in the "Completed" tab.
         $status = OrderStatus::tryFrom((string) $request->query('status'));
 
         // toBase() so the count isn't run through the Order model's casts.
@@ -31,8 +32,11 @@ class OrderController extends Controller
 
         $orders = Order::query()
             ->with('items')
+            ->when($status === null, fn ($q) => $q->active())
             ->status($status)
-            ->latest()
+            ->when($status === OrderStatus::Shipped,
+                fn ($q) => $q->orderByDesc('shipped_at'),
+                fn ($q) => $q->latest())
             ->latest('id')
             ->paginate(15)
             ->withQueryString();
@@ -65,7 +69,7 @@ class OrderController extends Controller
     {
         $old = $order->status;
 
-        $order->status = $request->enum('status', OrderStatus::class);
+        $order->setStatus($request->enum('status', OrderStatus::class));
         $order->down_payment_paid = $request->boolean('down_payment_paid');
         $order->save();
 
