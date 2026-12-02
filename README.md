@@ -21,6 +21,7 @@ cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite
 php artisan migrate --seed
+php artisan storage:link   # so uploaded product photos and the GCash QR show
 ```
 
 Then run these in two terminals:
@@ -41,6 +42,17 @@ Open http://127.0.0.1:8000/login.
 | Buyer | `buyer@fivestitches.test` | `password` | Back to the shop |
 
 `php artisan migrate:fresh --seed` also adds the 4 real products and 15 sample orders.
+
+### Admin pages
+
+| Page | Who | What |
+|---|---|---|
+| Orders | admin, seller | Order list, status, down payment, print receipt |
+| Product & price | admin, seller | Add products with a photo, change prices and stock, hide, archive / restore |
+| Shop settings | admin only | Pickup address, contact, GCash name / number / QR / payment link |
+
+Products are either **made to order** (always orderable) or **track stock** (ready-made pieces; the shop shows
+"Only 2 left" / "Sold out" and each order takes pieces out of stock).
 
 On the live site, add only the real products with `php artisan db:seed --class=ProductSeeder`. Never seed on the live site.
 

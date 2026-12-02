@@ -24,6 +24,8 @@ class Product extends Model
         'base_price',
         'ready_min_days',
         'ready_max_days',
+        'track_stock',
+        'stock',
         'image',
         'is_active',
         'sort_order',
@@ -37,6 +39,8 @@ class Product extends Model
             'is_active' => 'boolean',
             'ready_min_days' => 'integer',
             'ready_max_days' => 'integer',
+            'track_stock' => 'boolean',
+            'stock' => 'integer',
         ];
     }
 
@@ -82,8 +86,56 @@ class Product extends Model
         return "{$this->ready_min_days}–{$this->ready_max_days} days";
     }
 
+    /** Low stock warning at or below this many pieces. */
+    public const LOW_STOCK = 3;
+
+    /**
+     * Photos from the seeder live in public/images/…; photos uploaded in the
+     * admin live in storage/app/public/products/… (needs `php artisan storage:link`).
+     */
     public function imageUrl(): string
     {
-        return asset($this->image ?: 'images/five-stitches-logo.png');
+        if (! $this->image) {
+            return asset('images/five-stitches-logo.png');
+        }
+
+        return $this->hasUploadedImage() ? asset('storage/'.$this->image) : asset($this->image);
+    }
+
+    public function hasUploadedImage(): bool
+    {
+        return $this->image !== null && str_starts_with($this->image, 'products/');
+    }
+
+    public function isSoldOut(): bool
+    {
+        return $this->track_stock && $this->stock <= 0;
+    }
+
+    public function isLowStock(): bool
+    {
+        return $this->track_stock && $this->stock > 0 && $this->stock <= self::LOW_STOCK;
+    }
+
+    /** Most a customer can order right now. */
+    public function maxOrderable(int $limit): int
+    {
+        return $this->track_stock ? min($limit, max(0, $this->stock)) : $limit;
+    }
+
+    /** "Made to order", "Sold out", "Only 2 left", "8 in stock" */
+    public function stockLabel(): string
+    {
+        return match (true) {
+            ! $this->track_stock => 'Made to order',
+            $this->stock <= 0 => 'Sold out',
+            $this->isLowStock() => "Only {$this->stock} left",
+            default => "{$this->stock} in stock",
+        };
+    }
+
+    public function scopeLowStock(Builder $query): Builder
+    {
+        return $query->where('track_stock', true)->where('stock', '<=', self::LOW_STOCK);
     }
 }

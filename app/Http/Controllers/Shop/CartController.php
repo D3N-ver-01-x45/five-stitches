@@ -31,7 +31,15 @@ class CartController extends Controller
         $product = Product::findOrFail($request->integer('product_id'));
         $quantity = $request->integer('quantity', 1);
 
+        $before = $this->cart->quantityOf($product);
         $this->cart->add($product, $quantity);
+        $added = $this->cart->quantityOf($product) - $before;
+
+        if ($added < $quantity) {
+            return back()->with('cart_added', $added > 0
+                ? "Only {$product->stock} left — {$added} × {$product->name} added to your cart."
+                : "You already have all {$product->stock} {$product->name} in your cart.");
+        }
 
         return back()->with('cart_added', "{$quantity} × {$product->name} added to your cart.");
     }

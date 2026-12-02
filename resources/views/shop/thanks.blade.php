@@ -6,7 +6,7 @@
 
     $firstName = Str::of($order->customer_name)->before(' ')->limit(30);
     $isGCash = $order->payment_method === PaymentMethod::GCash;
-    $qr = $gcash['qr'] && is_file(public_path($gcash['qr'])) ? asset($gcash['qr']) : null;
+    $qr = $gcash['qr'];
 @endphp
 <x-shop-layout title="Thank you for ordering">
     <div class="mx-auto flex max-w-[640px] flex-col items-center gap-6 px-5 pb-[88px] pt-[72px] text-center">

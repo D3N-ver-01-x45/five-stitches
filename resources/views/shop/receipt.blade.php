@@ -45,9 +45,9 @@
             <img class="logo" src="{{ asset('images/five-stitches-logo.png') }}" alt="">
             <p class="shop">FIVE STITCHES</p>
             <div class="muted small">Crafted with Care, Stitched with Love</div>
-            <div class="muted small">{{ config('shop.address') }}</div>
-            @if (config('shop.contact'))
-                <div class="muted small">{{ config('shop.contact') }}</div>
+            <div class="muted small">{{ App\Support\ShopSettings::get('shop_address') }}</div>
+            @if (App\Support\ShopSettings::get('shop_contact'))
+                <div class="muted small">{{ App\Support\ShopSettings::get('shop_contact') }}</div>
             @endif
         </div>
 

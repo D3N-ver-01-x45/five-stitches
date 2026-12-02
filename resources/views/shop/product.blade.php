@@ -12,6 +12,9 @@
                 <p class="text-[13px] font-semibold uppercase tracking-[0.08em] text-forest">{{ $product->category->label() }}</p>
                 <h1 class="font-heading text-[40px] font-bold leading-none text-ink sm:text-[54px]">{{ $product->name }}</h1>
                 <p class="text-[30px] font-semibold leading-none text-ink">from {{ $product->price() }}</p>
+                @if ($product->track_stock)
+                    <x-stock-badge :product="$product" />
+                @endif
                 <p class="text-[17px] leading-[1.55] text-muted">{{ $product->description }}</p>
 
                 @if ($product->options)
@@ -21,8 +24,15 @@
                     </div>
                 @endif
 
+                @php $maxQty = $product->maxOrderable(App\Services\Cart::MAX_QUANTITY); @endphp
+                @if ($product->isSoldOut())
+                    <div class="w-full max-w-[420px] rounded-2xl border border-line bg-white px-5 py-4 text-[15px]">
+                        <p class="font-semibold text-ink">Sold out for now</p>
+                        <p class="mt-1 text-muted">Message us on Facebook and we can crochet one for you.</p>
+                    </div>
+                @else
                 <form method="POST" action="{{ route('cart.store') }}" class="flex w-full flex-col items-start gap-[18px]"
-                      x-data="{ qty: {{ (int) old('quantity', 1) }}, max: {{ App\Services\Cart::MAX_QUANTITY }} }">
+                      x-data="{ qty: {{ min((int) old('quantity', 1), $maxQty) }}, max: {{ $maxQty }} }">
                     @csrf
                     <input type="hidden" name="product_id" value="{{ $product->id }}">
 
@@ -30,7 +40,7 @@
                         <label for="quantity" class="text-[15px] text-muted">Quantity</label>
                         <div class="flex items-center rounded-full border border-line bg-white">
                             <button type="button" x-on:click="qty = Math.max(1, qty - 1)" class="flex h-[46px] w-[46px] items-center justify-center rounded-full text-[21px] text-ink hover:bg-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-forest" aria-label="Decrease quantity">−</button>
-                            <input id="quantity" name="quantity" type="number" min="1" max="{{ App\Services\Cart::MAX_QUANTITY }}" x-model.number="qty" value="{{ (int) old('quantity', 1) }}"
+                            <input id="quantity" name="quantity" type="number" min="1" max="{{ $maxQty }}" x-model.number="qty" value="{{ (int) old('quantity', 1) }}"
                                    class="h-[46px] w-[46px] border-0 bg-transparent p-0 text-center text-base font-semibold text-ink [appearance:textfield] focus:ring-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none">
                             <button type="button" x-on:click="qty = Math.min(max, qty + 1)" class="flex h-[46px] w-[46px] items-center justify-center rounded-full text-[21px] text-ink hover:bg-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-forest" aria-label="Increase quantity">+</button>
                         </div>
@@ -40,6 +50,7 @@
 
                     <x-primary-button class="w-full max-w-[420px] text-[17px]">Add to cart</x-primary-button>
                 </form>
+                @endif
 
                 <p class="text-sm leading-normal text-muted">
                     Ready in {{ $product->readyIn() }} · Bigger sizes, complex patterns and add-ons are quoted before your order is confirmed.

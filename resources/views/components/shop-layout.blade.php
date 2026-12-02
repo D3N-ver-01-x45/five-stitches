@@ -92,7 +92,7 @@
                     <p class="font-heading text-[30px] font-bold text-cream">Five Stitches</p>
                     <p class="font-script text-[19px] italic text-sage">Crafted with Care, Stitched with Love</p>
                     <p class="max-w-[360px] text-sm leading-normal text-sage-light">
-                        Barangay 42 – Rawis, Legazpi City, Albay. Orders and inquiries through our Facebook page.
+                        {{ App\Support\ShopSettings::get('shop_address') }}. Orders and inquiries through our Facebook page.
                     </p>
                 </div>
                 <nav class="flex flex-col gap-2.5 text-sm" aria-label="Shop categories">

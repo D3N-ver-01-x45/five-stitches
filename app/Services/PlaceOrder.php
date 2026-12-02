@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\OrderStatus;
 use App\Enums\ReleaseMethod;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -21,6 +22,7 @@ class PlaceOrder
      * @param  array<string, mixed>  $details  validated PlaceOrderRequest data
      *
      * @throws EmptyCartException
+     * @throws OutOfStockException (nothing is saved)
      */
     public function handle(array $details, ?User $buyer = null): Order
     {
@@ -48,6 +50,18 @@ class PlaceOrder
             $order->save();
 
             foreach ($lines as $line) {
+                if ($line->product->track_stock) {
+                    // Only succeeds if there is still enough stock (safe if two people
+                    // buy the last piece at the same time).
+                    $taken = Product::whereKey($line->product->id)
+                        ->where('stock', '>=', $line->quantity)
+                        ->decrement('stock', $line->quantity);
+
+                    if (! $taken) {
+                        throw new OutOfStockException($line->product->name);
+                    }
+                }
+
                 $order->items()->create([
                     'product_name' => $line->product->name,
                     'quantity' => $line->quantity,

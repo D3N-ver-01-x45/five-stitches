@@ -10,9 +10,17 @@
         <h3 class="font-heading text-[21px] font-bold leading-tight text-ink">
             <a href="{{ route('products.show', $product) }}" class="rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-forest">{{ $product->name }}</a>
         </h3>
-        <p class="text-[13px] text-muted">Ready in {{ $product->readyIn() }}</p>
+        <p class="text-[13px] text-muted">
+            @if ($product->track_stock)
+                <span class="{{ $product->isSoldOut() ? 'font-semibold text-[#8A3B33]' : ($product->isLowStock() ? 'font-semibold text-[#5E3F0C]' : '') }}">{{ $product->stockLabel() }}</span> ·
+            @endif
+            Ready in {{ $product->readyIn() }}
+        </p>
         <div class="mt-auto flex items-center justify-between gap-2 pt-2">
             <p class="text-lg font-semibold text-ink">from {{ $product->price() }}</p>
+            @if ($product->isSoldOut())
+                <span class="whitespace-nowrap rounded-full bg-[#EEEBE4] px-3.5 py-[9px] text-[13px] font-semibold leading-none text-muted">Sold out</span>
+            @else
             <form method="POST" action="{{ route('cart.store') }}">
                 @csrf
                 <input type="hidden" name="product_id" value="{{ $product->id }}">
@@ -22,6 +30,7 @@
                     Add to cart
                 </button>
             </form>
+            @endif
         </div>
     </div>
 </article>

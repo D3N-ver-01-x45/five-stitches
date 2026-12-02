@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ShopSettingsController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Shop\CartController;
 use App\Http\Controllers\Shop\CheckoutController;
@@ -41,6 +43,21 @@ Route::middleware(['auth', 'verified'])
         Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
         Route::get('/orders/{order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
         Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
+
+        // Product & price (inventory). Each action is checked by ProductPolicy.
+        Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+        Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
+        Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+        Route::get('/products/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
+        Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
+        Route::patch('/products/{product}/quick', [ProductController::class, 'quickUpdate'])->name('products.quick');
+        Route::patch('/products/{product}/visibility', [ProductController::class, 'toggleVisibility'])->name('products.visibility');
+        Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
+        Route::patch('/products/{product}/restore', [ProductController::class, 'restore'])->withTrashed()->name('products.restore');
+
+        // Shop settings (admin only, "manage-settings" gate).
+        Route::get('/settings', [ShopSettingsController::class, 'edit'])->name('settings.edit');
+        Route::put('/settings', [ShopSettingsController::class, 'update'])->name('settings.update');
     });
 
 Route::middleware('auth')->group(function () {

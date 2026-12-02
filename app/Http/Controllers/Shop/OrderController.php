@@ -6,6 +6,7 @@ use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Shop\SubmitPaymentRequest;
 use App\Models\Order;
+use App\Support\ShopSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
@@ -21,7 +22,7 @@ class OrderController extends Controller
     {
         return view('shop.thanks', [
             'order' => $order->load('items'),
-            'gcash' => config('shop.gcash'),
+            'gcash' => ShopSettings::gcash(),
         ]);
     }
 

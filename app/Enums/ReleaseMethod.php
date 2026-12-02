@@ -2,6 +2,8 @@
 
 namespace App\Enums;
 
+use App\Support\ShopSettings;
+
 enum ReleaseMethod: string
 {
     case Pickup = 'pickup';
@@ -21,7 +23,7 @@ enum ReleaseMethod: string
     public function description(): string
     {
         return match ($this) {
-            self::Pickup => config('shop.address'),
+            self::Pickup => (string) ShopSettings::get('shop_address'),
             self::Meetup => 'UST-Legazpi or nearby schools',
             self::Delivery => 'Within Legazpi City; fee confirmed by message',
         };

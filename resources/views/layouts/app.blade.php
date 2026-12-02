@@ -41,8 +41,12 @@
                 <nav class="flex flex-col gap-1" aria-label="Main">
                     @can('viewAny', App\Models\Order::class)
                         <x-sidebar-link :href="route('admin.orders.index')" :active="request()->routeIs('admin.orders.*')">Orders</x-sidebar-link>
-                        <x-sidebar-link soon>Product &amp; price</x-sidebar-link>
-                        <x-sidebar-link soon>Shop settings</x-sidebar-link>
+                    @endcan
+                    @can('viewAny', App\Models\Product::class)
+                        <x-sidebar-link :href="route('admin.products.index')" :active="request()->routeIs('admin.products.*')">Product &amp; price</x-sidebar-link>
+                    @endcan
+                    @can('manage-settings')
+                        <x-sidebar-link :href="route('admin.settings.edit')" :active="request()->routeIs('admin.settings.*')">Shop settings</x-sidebar-link>
                     @endcan
                     <x-sidebar-link :href="route('home')">View shop</x-sidebar-link>
                     <form method="POST" action="{{ route('logout') }}">
