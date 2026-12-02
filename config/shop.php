@@ -10,6 +10,10 @@ return [
 
     'contact' => env('SHOP_CONTACT', 'facebook.com/fivestitches'),
 
+    // Video ad on the homepage (public/videos/five-stitches-ad.mp4). Can be
+    // switched off in Admin › Shop settings.
+    'home_video' => env('SHOP_HOME_VIDEO', true),
+
     'gcash' => [
         // Account name and number buyers send the down payment to.
         'name' => env('GCASH_NAME'),

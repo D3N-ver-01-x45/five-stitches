@@ -19,7 +19,12 @@ class ShopSettings
         'gcash_number' => 'shop.gcash.number',
         'gcash_qr' => 'shop.gcash.qr',
         'gcash_payment_link' => 'shop.gcash.payment_link',
+        'show_home_video' => 'shop.home_video',
     ];
+
+    public const HOME_VIDEO = 'videos/five-stitches-ad.mp4';
+
+    public const HOME_VIDEO_POSTER = 'videos/five-stitches-ad-poster.webp';
 
     private const CACHE_KEY = 'shop-settings';
 
@@ -43,7 +48,11 @@ class ShopSettings
             $value = config(self::KEYS[$key] ?? '');
         }
 
-        return $value === '' ? null : $value;
+        if (is_bool($value)) {
+            return $value ? '1' : '0';
+        }
+
+        return $value === '' || $value === null ? null : (string) $value;
     }
 
     /** @param  array<string, string|null>  $values */
@@ -54,6 +63,12 @@ class ShopSettings
         }
 
         Cache::forget(self::CACHE_KEY);
+    }
+
+    /** Video ad on the homepage: switched on and the file is there. */
+    public static function showHomeVideo(): bool
+    {
+        return self::get('show_home_video') !== '0' && is_file(public_path(self::HOME_VIDEO));
     }
 
     /** Saved in the admin = uploaded to storage; from .env = a path under public/. */

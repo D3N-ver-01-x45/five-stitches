@@ -26,6 +26,75 @@
         @endif
     </section>
 
+    @if ($showVideo)
+        <!-- Video ad: plays muted while on screen, with pause and sound buttons.
+             Waits for a tap if the visitor prefers reduced motion. -->
+        <section class="bg-ink" aria-label="Five Stitches video">
+            <div class="mx-auto flex max-w-[1440px] flex-col items-center gap-5 px-5 py-12 sm:px-10 sm:py-14 xl:px-[120px]">
+                <p class="font-script text-xl italic text-sage">Meet the little chaperones</p>
+
+                <div class="relative w-full max-w-[1040px] overflow-hidden rounded-[20px] bg-[#16201A] shadow-[0_20px_60px_-20px_rgba(0,0,0,0.6)] ring-1 ring-white/10"
+                     x-data="{
+                         playing: false,
+                         muted: true,
+                         userPaused: false,
+                         reduce: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+                         init() {
+                             const v = this.$refs.video;
+                             v.controls = false;
+                             v.muted = true;
+                             if (this.reduce) this.userPaused = true;
+                             new IntersectionObserver(([e]) => {
+                                 if (e.isIntersecting && !this.userPaused) v.play().catch(() => {});
+                                 else v.pause();
+                             }, { threshold: 0.35 }).observe(v);
+                         },
+                         toggle() {
+                             const v = this.$refs.video;
+                             if (v.paused) { this.userPaused = false; v.play(); } else { this.userPaused = true; v.pause(); }
+                         },
+                         sound() { this.muted = !this.muted; this.$refs.video.muted = this.muted; if (!this.muted && this.$refs.video.paused) this.toggle(); },
+                     }">
+                    <video x-ref="video" class="block aspect-video w-full"
+                           src="{{ asset(App\Support\ShopSettings::HOME_VIDEO) }}"
+                           poster="{{ asset(App\Support\ShopSettings::HOME_VIDEO_POSTER) }}"
+                           muted loop playsinline preload="metadata" controls
+                           x-on:play="playing = true" x-on:pause="playing = false"
+                           aria-label="Five Stitches ad: crochet keychains, flowers and bags, handmade in Legazpi City. Music only, no speech.">
+                    </video>
+
+                    <!-- Big play button when paused (e.g. reduced motion) -->
+                    <button type="button" x-show="!playing" x-cloak x-on:click="toggle()"
+                            class="absolute inset-0 flex items-center justify-center bg-black/20 transition hover:bg-black/30 focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-sage"
+                            aria-label="Play video">
+                        <span class="flex h-16 w-16 items-center justify-center rounded-full bg-cream/95 text-forest shadow-lg">
+                            <svg class="ml-1 h-7 w-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" /></svg>
+                        </span>
+                    </button>
+
+                    <!-- Small controls -->
+                    <div class="absolute bottom-2 right-2 flex gap-1.5 sm:bottom-3 sm:right-3 sm:gap-2" x-show="playing" x-cloak>
+                        <button type="button" x-on:click="toggle()"
+                                class="flex h-8 items-center gap-1.5 rounded-full bg-black/55 px-2.5 text-[13px] sm:h-10 sm:px-3.5 font-semibold text-white backdrop-blur transition hover:bg-black/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-sage"
+                                aria-label="Pause video">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+                            <span class="hidden sm:inline">Pause</span>
+                        </button>
+                        <button type="button" x-on:click="sound()"
+                                class="flex h-8 items-center gap-1.5 rounded-full bg-black/55 px-2.5 text-[13px] sm:h-10 sm:px-3.5 font-semibold text-white backdrop-blur transition hover:bg-black/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-sage"
+                                x-bind:aria-pressed="(!muted).toString()" x-bind:aria-label="muted ? 'Sound on' : 'Sound off'" aria-label="Sound on">
+                            <svg x-show="muted" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="m22 9-6 6M16 9l6 6" /></svg>
+                            <svg x-show="!muted" x-cloak class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>
+                            <span class="hidden sm:inline" x-text="muted ? 'Sound on' : 'Sound off'">Sound on</span>
+                        </button>
+                    </div>
+                </div>
+
+                <a href="#shop" class="text-[15px] font-semibold text-sage-light underline-offset-4 hover:text-white hover:underline">See everything in the shop ↓</a>
+            </div>
+        </section>
+    @endif
+
     <!-- Shop -->
     <section id="shop" class="scroll-mt-4 bg-white">
         <div class="mx-auto flex max-w-[1440px] flex-col gap-6 px-5 pb-[72px] pt-14 sm:px-10 xl:px-[120px]">

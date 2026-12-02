@@ -23,12 +23,17 @@ class ShopSettingsController extends Controller
             'values' => collect(ShopSettings::KEYS)->keys()->mapWithKeys(fn ($key) => [$key => ShopSettings::get($key)])->all(),
             'qrUrl' => ShopSettings::gcashQrUrl(),
             'hasUploadedQr' => ShopSettings::uploadedGcashQr() !== null,
+            'videoUrl' => is_file(public_path(ShopSettings::HOME_VIDEO)) ? asset(ShopSettings::HOME_VIDEO) : null,
         ]);
     }
 
     public function update(ShopSettingsRequest $request): RedirectResponse
     {
         $values = $request->safe()->only(['shop_address', 'shop_contact', 'gcash_name', 'gcash_number', 'gcash_payment_link']);
+
+        if ($request->has('show_home_video')) {
+            $values['show_home_video'] = $request->boolean('show_home_video') ? '1' : '0';
+        }
 
         $oldQr = ShopSettings::uploadedGcashQr();
 

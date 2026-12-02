@@ -68,6 +68,27 @@
                     <x-input-error :messages="$errors->get('gcash_payment_link')" class="mt-2" />
                 </div>
             </section>
+
+            <!-- Homepage -->
+            <section class="rounded-2xl border border-line bg-white p-5 sm:p-6">
+                <h2 class="font-heading text-xl font-bold text-ink">Homepage</h2>
+                <label class="mt-4 flex cursor-pointer items-start gap-3">
+                    <input type="hidden" name="show_home_video" value="0">
+                    <input type="checkbox" name="show_home_video" value="1" @checked(old('show_home_video', $values['show_home_video']) !== '0')
+                           @disabled(! $videoUrl)
+                           class="mt-0.5 h-[18px] w-[18px] rounded border-line text-forest focus:ring-forest disabled:opacity-40">
+                    <span>
+                        <span class="block text-sm font-semibold text-ink">Show the video ad on the homepage</span>
+                        <span class="block text-[13px] text-muted">
+                            @if ($videoUrl)
+                                Plays muted under the welcome section. <a href="{{ $videoUrl }}" target="_blank" class="font-semibold text-forest underline-offset-4 hover:underline">Watch it</a>
+                            @else
+                                No video found at public/{{ App\Support\ShopSettings::HOME_VIDEO }}.
+                            @endif
+                        </span>
+                    </span>
+                </label>
+            </section>
         </div>
 
         <div class="space-y-6">

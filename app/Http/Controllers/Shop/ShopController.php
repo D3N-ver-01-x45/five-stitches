@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Shop;
 use App\Enums\ProductCategory;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Support\ShopSettings;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -26,6 +27,8 @@ class ShopController extends Controller
             'heroProducts' => Product::forSale()->whereNotNull('image')->take(4)->get(),
             'activeCategory' => $category,
             'search' => $search,
+            // Only on the plain homepage, not on search or category results.
+            'showVideo' => $search === '' && $category === null && ShopSettings::showHomeVideo(),
         ]);
     }
 

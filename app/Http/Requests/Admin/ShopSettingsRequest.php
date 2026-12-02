@@ -26,6 +26,7 @@ class ShopSettingsRequest extends FormRequest
             'gcash_payment_link' => ['nullable', 'url:https', 'max:255'],
             'gcash_qr' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'remove_gcash_qr' => ['boolean'],
+            'show_home_video' => ['sometimes', 'boolean'],
         ];
     }
 
