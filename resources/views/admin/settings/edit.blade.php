@@ -9,6 +9,7 @@
     <p class="mt-2 text-sm text-muted">Only admins can see this page. Changes show on the shop right away.</p>
 
     <x-auth-session-status class="mt-5 rounded-xl bg-sage-light px-4 py-3" :status="session('status')" />
+    <x-upload-too-big class="mt-5" />
     @if ($errors->any())
         <div class="mt-5 rounded-xl border border-[#E8B4AD] bg-[#FBEDEB] px-4 py-3 text-sm text-[#8A3B33]" role="alert">
             Please check the fields marked below.
@@ -16,7 +17,8 @@
     @endif
 
     <form method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data" novalidate
-          x-data="{ preview: null, removing: false }"
+          x-data="{ preview: null, removing: false, shrinking: false }"
+          @submit="if (shrinking) $event.preventDefault()"
           class="mt-6 grid gap-6 xl:grid-cols-[1fr_360px]">
         @csrf @method('PUT')
 
@@ -107,7 +109,7 @@
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>
                     {{ $qrUrl ? 'Upload a new QR' : 'Upload QR code' }}
                     <input id="gcash_qr" name="gcash_qr" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only"
-                           x-on:change="const f = $event.target.files[0]; preview = f ? URL.createObjectURL(f) : null; removing = false">
+                           x-on:change="shrinking = true; preview = await $shrinkInto($event.target, { maxSide: 1200, keepPng: true }); shrinking = false; removing = false">
                 </label>
                 <x-input-error :messages="$errors->get('gcash_qr')" class="mt-2" />
                 @if ($hasUploadedQr)
@@ -120,7 +122,7 @@
             </section>
 
             <section class="rounded-2xl border border-line bg-white p-5">
-                <x-primary-button class="w-full">Save settings</x-primary-button>
+                <x-primary-button class="w-full" x-bind:disabled="shrinking">Save settings</x-primary-button>
                 <p class="mt-3 text-center text-xs text-muted">Empty fields use the values from the server’s .env file.</p>
             </section>
         </div>

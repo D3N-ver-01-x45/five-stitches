@@ -47,6 +47,7 @@ class ShopSettingsRequest extends FormRequest
         return [
             'gcash_number.regex' => 'Enter a mobile number like 0917 123 4567.',
             'gcash_payment_link.url' => 'The payment link must start with https://',
+            'gcash_qr.uploaded' => 'The QR image didn’t upload — it’s probably too big for the server ('.ini_get('upload_max_filesize').'B max). Try a smaller image.',
         ];
     }
 }

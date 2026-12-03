@@ -65,6 +65,7 @@ class ProductRequest extends FormRequest
             'stock.required_if' => 'Enter how many pieces you have, or turn off “Track stock”.',
             'image.dimensions' => 'The photo should be at least 300 × 300 pixels.',
             'image.max' => 'The photo must be 4 MB or smaller.',
+            'image.uploaded' => 'The photo didn’t upload — it’s probably too big for the server ('.ini_get('upload_max_filesize').'B max). Try a smaller photo.',
         ];
     }
 }

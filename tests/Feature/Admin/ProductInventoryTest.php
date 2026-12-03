@@ -114,6 +114,42 @@ class ProductInventoryTest extends TestCase
         $this->assertSame(4, Product::count());
     }
 
+    public function test_photo_too_big_for_php_gets_a_clear_message(): void
+    {
+        // What PHP hands Laravel when a photo is over upload_max_filesize (2 MB by default).
+        $tooBig = new UploadedFile(__FILE__, 'phone-photo.jpg', 'image/jpeg', UPLOAD_ERR_INI_SIZE, true);
+
+        $this->actingAs($this->seller)
+            ->from('/admin/products/create')
+            ->post('/admin/products', $this->validProduct(['image' => $tooBig]))
+            ->assertRedirect('/admin/products/create')
+            ->assertSessionHasErrors(['image' => 'The photo didn’t upload — it’s probably too big for the server ('.ini_get('upload_max_filesize').'B max). Try a smaller photo.']);
+
+        $this->assertFalse(Product::where('slug', 'sunflower-bouquet')->exists());
+    }
+
+    public function test_whole_form_too_big_goes_back_with_a_message_instead_of_an_error_page(): void
+    {
+        $this->actingAs($this->seller);
+
+        // Over post_max_size: PHP drops the form, Laravel throws PostTooLargeException.
+        $this->call('POST', '/admin/products', [], [], [], [
+            'CONTENT_LENGTH' => 50 * 1024 * 1024,
+            'HTTP_REFERER' => url('/admin/products/create'),
+        ])->assertRedirect(url('/admin/products/create').'?upload=too-big');
+
+        $this->get('/admin/products/create?upload=too-big')
+            ->assertOk()
+            ->assertSee('Nothing was saved — that file was too big to upload.');
+    }
+
+    public function test_form_shrinks_photos_in_the_browser(): void
+    {
+        $this->actingAs($this->seller)->get('/admin/products/create')
+            ->assertSee('$shrinkInto($event.target)', false)
+            ->assertSee('Big phone photos are made smaller automatically.');
+    }
+
     public function test_tiny_photos_are_rejected(): void
     {
         $this->actingAs($this->seller)

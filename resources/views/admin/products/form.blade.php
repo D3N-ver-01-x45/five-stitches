@@ -17,6 +17,8 @@
         </p>
     @endif
 
+    <x-upload-too-big class="mt-6" />
+
     @if ($errors->any())
         <div class="mt-6 rounded-xl border border-[#E8B4AD] bg-[#FBEDEB] px-4 py-3 text-sm text-[#8A3B33]" role="alert">
             Please check the fields marked below.
@@ -25,7 +27,8 @@
 
     <form method="POST" enctype="multipart/form-data" novalidate
           action="{{ $editing ? route('admin.products.update', $product) : route('admin.products.store') }}"
-          x-data="{ track: @js($trackStock), preview: null, removing: false, saving: false }" @submit="saving = true"
+          x-data="{ track: @js($trackStock), preview: null, removing: false, saving: false, shrinking: false }"
+          @submit="if (shrinking) { $event.preventDefault(); return; } saving = true"
           class="mt-6 grid gap-6 xl:grid-cols-[1fr_360px]">
         @csrf
         @if ($editing) @method('PUT') @endif
@@ -130,9 +133,10 @@
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>
                     <span x-text="preview ? 'Choose a different photo' : @js($product->image ? 'Upload a new photo' : 'Upload a photo')">Upload a photo</span>
                     <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only"
-                           x-on:change="const f = $event.target.files[0]; preview = f ? URL.createObjectURL(f) : null; removing = false">
+                           x-on:change="shrinking = true; preview = await $shrinkInto($event.target); shrinking = false; removing = false">
                 </label>
-                <p class="mt-2 text-xs text-muted">Square photos look best. JPG, PNG or WebP, at least 300 × 300, up to 4 MB.</p>
+                <p class="mt-2 text-xs text-muted" x-show="!shrinking">Square photos look best. JPG, PNG or WebP, at least 300 × 300. Big phone photos are made smaller automatically.</p>
+                <p class="mt-2 text-xs font-semibold text-forest" x-show="shrinking" x-cloak role="status">Preparing photo…</p>
                 <x-input-error :messages="$errors->get('image')" class="mt-2" />
 
                 @if ($editing && $product->image)
@@ -157,7 +161,7 @@
                     </span>
                 </label>
 
-                <x-primary-button class="mt-5 w-full" x-bind:disabled="saving">
+                <x-primary-button class="mt-5 w-full" x-bind:disabled="saving || shrinking">
                     <span x-show="!saving">{{ $editing ? 'Save changes' : 'Add product' }}</span>
                     <span x-show="saving" x-cloak>Saving…</span>
                 </x-primary-button>
